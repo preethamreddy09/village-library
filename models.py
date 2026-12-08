@@ -21,7 +21,6 @@ class Book(db.Model):
 
     @property
     def cover_image_url(self):
-        """Full image URL if one was uploaded, or None (template falls back to the default)."""
         return self.cover_image if self.cover_image else None
 
     @property
@@ -42,7 +41,6 @@ class Book(db.Model):
 
     @property
     def next_available_date(self):
-        """Earliest due date among active loans, or None if copies are available."""
         if self.is_available:
             return None
         active = [l for l in self.loans if l.return_date is None]
@@ -57,7 +55,6 @@ class Loan(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     book_id = db.Column(db.Integer, db.ForeignKey("books.id"), nullable=True)
 
-    # Snapshots taken when the book is lent, so history survives edits/deletes
     book_title = db.Column(db.String(200), nullable=False)
     book_genre = db.Column(db.String(100), nullable=False)
     book_language = db.Column(db.String(50), nullable=True)
@@ -79,3 +76,13 @@ class Loan(db.Model):
         if self.return_date:
             return "returned"
         return "overdue" if self.is_overdue else "on loan"
+
+
+class Donor(db.Model):
+    __tablename__ = "donors"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    donation_date = db.Column(db.Date, nullable=False, default=date.today)
+    summary = db.Column(db.Text, nullable=True)   # what was donated
+    photo = db.Column(db.String(500), nullable=True)

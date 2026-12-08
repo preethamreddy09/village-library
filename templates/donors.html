@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Our Donors</h2>
+<p class="result-count">Thank you to everyone who has given to the Village Reading Room.</p>
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <ul class="flashes">
+    {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+{% endwith %}
+
+<div class="catalog-grid">
+    {% for donor in donors %}
+    <div class="card">
+        <div class="donor-click"
+             data-name="{{ donor.name }}"
+             data-date="{{ donor.donation_date.strftime('%d %b %Y') }}"
+             data-summary="{{ donor.summary or '' }}"
+             data-photo="{{ donor.photo or '' }}">
+            {% if donor.photo %}
+            <img src="{{ donor.photo }}" alt="{{ donor.name }}">
+            {% else %}
+            <div class="donor-placeholder">{{ donor.name[0]|upper }}</div>
+            {% endif %}
+        </div>
+        <h3>{{ donor.name }}</h3>
+        <p class="author">{{ donor.donation_date.strftime('%d %b %Y') }}</p>
+
+        {% if session.get('is_librarian') %}
+        <div class="card-actions">
+            <a href="{{ url_for('donors.edit_donor', donor_id=donor.id) }}" class="btn">Edit</a>
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>No donors listed yet.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Donor detail modal -->
+<div class="modal-overlay" id="donorModal">
+    <div class="modal-box">
+        <button class="modal-close" id="donorModalClose" aria-label="Close">&times;</button>
+        <img id="donorModalPhoto" src="" alt="">
+        <h3 id="donorModalName"></h3>
+        <p class="author" id="donorModalDate"></p>
+        <p class="summary-full" id="donorModalSummary"></p>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("donorModal");
+    const photo = document.getElementById("donorModalPhoto");
+
+    document.querySelectorAll(".donor-click").forEach(function (el) {
+        el.addEventListener("click", function () {
+            document.getElementById("donorModalName").textContent = el.dataset.name;
+            document.getElementById("donorModalDate").textContent = el.dataset.date;
+            document.getElementById("donorModalSummary").textContent =
+                el.dataset.summary || "Details of this donation haven't been added yet.";
+
+            if (el.dataset.photo) {
+                photo.src = el.dataset.photo;
+                photo.style.display = "block";
+            } else {
+                photo.style.display = "none";
+            }
+            modal.classList.add("active");
+        });
+    });
+
+    document.getElementById("donorModalClose").addEventListener("click", () => modal.classList.remove("active"));
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) modal.classList.remove("active");
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") modal.classList.remove("active");
+    });
+});
+</script>
+{% endblock %}

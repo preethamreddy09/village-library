@@ -17,9 +17,11 @@
     <nav>
         <a href="{{ url_for('catalog.home') }}">Catalog</a>
         <a href="{{ url_for('patterns.patterns_home') }}">Patterns</a>
+        <a href="{{ url_for('donors.donors_home') }}">Donors</a>
         <a href="{{ url_for('about.about_home') }}">About</a>
         {% if session.get('is_librarian') %}
         <a href="{{ url_for('catalog.add_book') }}">Add a book</a>
+        <a href="{{ url_for('donors.add_donor') }}">Add donor</a>
         <a href="{{ url_for('circulation.circulation_home') }}">Lend &amp; Return</a>
         <a href="{{ url_for('history.history_home') }}">History</a>
         {% endif %}
